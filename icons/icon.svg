@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4C8DFF"/>
+      <stop offset="1" stop-color="#6A3DF5"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1B0F5C" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#shine)"/>
+  <g fill="none" stroke="#fff" stroke-width="7">
+    <rect x="23.5" y="23.5" width="29" height="29" rx="7"/>
+    <rect x="75.5" y="23.5" width="29" height="29" rx="7"/>
+    <rect x="23.5" y="75.5" width="29" height="29" rx="7"/>
+  </g>
+  <g fill="#fff">
+    <rect x="32" y="32" width="12" height="12" rx="3"/>
+    <rect x="84" y="32" width="12" height="12" rx="3"/>
+    <rect x="32" y="84" width="12" height="12" rx="3"/>
+    <g opacity=".85">
+      <rect x="60" y="24" width="8" height="8" rx="2"/>
+      <rect x="60" y="44" width="8" height="8" rx="2"/>
+      <rect x="24" y="60" width="8" height="8" rx="2"/>
+      <rect x="44" y="60" width="8" height="8" rx="2"/>
+      <rect x="60" y="60" width="8" height="8" rx="2"/>
+      <rect x="60" y="96" width="8" height="8" rx="2"/>
+      <rect x="96" y="60" width="8" height="8" rx="2"/>
+    </g>
+  </g>
+  <path filter="url(#sh)" transform="translate(74 70) scale(1.05)"
+        d="M0 0 L0 38 L9.5 29 L16 43 L23 40 L16.5 26.5 L29 26.5 Z"
+        fill="#fff" stroke="#2A1F7A" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>
