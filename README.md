@@ -4,6 +4,8 @@
 
 <p align="center">在网页上的二维码处右键，菜单里直接显示识别出的链接，点一下就能打开。</p>
 
+<p align="center"><img src="docs/demo.gif" width="800" alt="在 facebook.com 登录页的二维码上右键识别"></p>
+
 ## 功能
 
 - **悬停预识别**：鼠标停在二维码图片上约半秒，右键菜单顶部会出现「打开：https://…」，点击就在右侧新标签页打开。
