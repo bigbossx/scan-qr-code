@@ -74,11 +74,20 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     );
     return true;
   }
-  if (msg.type === 'hover' && sender.tab?.active) setMenu(msg.text); // 后台标签页的迟到结果不改菜单
+  if (msg.type === 'hover' && sender.tab?.active) {
+    // 只接受当前聚焦窗口里活动标签页的结果，后台窗口 / 标签页的迟到结果不改菜单
+    chrome.windows.getLastFocused().then((w) => {
+      if (w.id === sender.tab.windowId) setMenu(msg.text);
+    }, () => {});
+  }
   if (msg.type === 'open' && isWebUrl(msg.url)) {
     chrome.tabs.create({ url: msg.url, index: sender.tab ? sender.tab.index + 1 : undefined });
   }
 });
+
+// 切换标签页或窗口时清掉菜单上的旧链接
+chrome.tabs.onActivated.addListener(() => setMenu(null));
+chrome.windows.onFocusChanged.addListener(() => setMenu(null));
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === OPEN_ID) {
