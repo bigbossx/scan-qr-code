@@ -1,6 +1,6 @@
 <p align="center"><img src="icons/icon128.png" width="96" alt="icon"></p>
 
-<h1 align="center">右键识别二维码</h1>
+<h1 align="center">Scan QR Code</h1>
 
 <p align="center">在网页上的二维码处右键，菜单里直接显示识别出的链接，点一下就能打开。</p>
 

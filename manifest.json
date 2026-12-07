@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "右键识别二维码",
+  "name": "Scan QR Code",
   "version": "1.0",
   "description": "鼠标悬停在二维码上后右键，菜单里直接显示识别出的链接",
   "icons": {
