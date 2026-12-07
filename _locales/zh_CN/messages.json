@@ -1,0 +1,60 @@
+{
+  "extName": {
+    "message": "Scan QR Code"
+  },
+  "extDescription": {
+    "message": "在网页上的二维码处右键，菜单里直接显示识别出的链接"
+  },
+  "menuQr": {
+    "message": "二维码"
+  },
+  "menuScan": {
+    "message": "识别此处二维码"
+  },
+  "menuOpen": {
+    "message": "打开：$CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuText": {
+    "message": "二维码内容（非链接）：$CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1"
+      }
+    }
+  },
+  "panelTitle": {
+    "message": "二维码识别"
+  },
+  "panelTitleUrl": {
+    "message": "识别到链接"
+  },
+  "panelTitleText": {
+    "message": "识别到内容（非链接）"
+  },
+  "panelNotFound": {
+    "message": "附近没有识别到二维码"
+  },
+  "btnCopy": {
+    "message": "复制"
+  },
+  "btnCopied": {
+    "message": "已复制"
+  },
+  "btnCopyFailed": {
+    "message": "复制失败"
+  },
+  "btnOpen": {
+    "message": "打开"
+  },
+  "btnClose": {
+    "message": "关闭"
+  },
+  "closeTip": {
+    "message": "关闭 (Esc)"
+  }
+}

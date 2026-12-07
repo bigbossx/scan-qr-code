@@ -1,0 +1,60 @@
+{
+  "extName": {
+    "message": "Scan QR Code"
+  },
+  "extDescription": {
+    "message": "Right-click a QR code on any web page to see its link right in the context menu."
+  },
+  "menuQr": {
+    "message": "QR code"
+  },
+  "menuScan": {
+    "message": "Scan QR code here"
+  },
+  "menuOpen": {
+    "message": "Open: $CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuText": {
+    "message": "QR text (not a link): $CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1"
+      }
+    }
+  },
+  "panelTitle": {
+    "message": "Scan QR code"
+  },
+  "panelTitleUrl": {
+    "message": "Link found"
+  },
+  "panelTitleText": {
+    "message": "Text found (not a link)"
+  },
+  "panelNotFound": {
+    "message": "No QR code found nearby"
+  },
+  "btnCopy": {
+    "message": "Copy"
+  },
+  "btnCopied": {
+    "message": "Copied"
+  },
+  "btnCopyFailed": {
+    "message": "Copy failed"
+  },
+  "btnOpen": {
+    "message": "Open"
+  },
+  "btnClose": {
+    "message": "Close"
+  },
+  "closeTip": {
+    "message": "Close (Esc)"
+  }
+}

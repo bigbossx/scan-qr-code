@@ -1,3 +1,4 @@
+const t = (key) => chrome.i18n.getMessage(key);
 const cache = new WeakMap(); // 元素 -> Promise<text|null>
 let lastPos = { x: 0, y: 0 };
 let timer = null;
@@ -111,19 +112,21 @@ function showPanel(text) {
       button.p:hover{background:#3c7cff}
     </style>
     <div class="box">
-      <div class="title"><span></span><button class="x" title="关闭 (Esc)">✕</button></div>
+      <div class="title"><span></span><button class="x">✕</button></div>
       <div class="text"></div>
       <div class="btns"></div>
     </div>`;
 
-  root.querySelector('.title span').textContent = !text ? '二维码识别' : isUrl ? '识别到链接' : '识别到内容（非链接）';
+  root.querySelector('.title span').textContent = t(!text ? 'panelTitle' : isUrl ? 'panelTitleUrl' : 'panelTitleText');
   const textEl = root.querySelector('.text');
   if (text) textEl.textContent = text;
   else {
-    textEl.textContent = '附近没有识别到二维码';
+    textEl.textContent = t('panelNotFound');
     textEl.classList.add('empty');
   }
-  root.querySelector('.x').onclick = closePanel;
+  const xBtn = root.querySelector('.x');
+  xBtn.title = t('closeTip');
+  xBtn.onclick = closePanel;
 
   const btns = root.querySelector('.btns');
   const addBtn = (label, primary, onClick) => {
@@ -134,18 +137,18 @@ function showPanel(text) {
     btns.appendChild(b);
   };
   if (text) {
-    addBtn('复制', !isUrl, async (b) => {
-      b.textContent = (await copyText(text)) ? '已复制' : '复制失败';
-      setTimeout(() => (b.textContent = '复制'), 1200);
+    addBtn(t('btnCopy'), !isUrl, async (b) => {
+      b.textContent = t((await copyText(text)) ? 'btnCopied' : 'btnCopyFailed');
+      setTimeout(() => (b.textContent = t('btnCopy')), 1200);
     });
   }
   if (isUrl) {
-    addBtn('打开', true, () => {
+    addBtn(t('btnOpen'), true, () => {
       chrome.runtime.sendMessage({ type: 'open', url: text });
       closePanel();
     });
   }
-  if (!text) addBtn('关闭', false, closePanel);
+  if (!text) addBtn(t('btnClose'), false, closePanel);
 
   document.documentElement.appendChild(panelHost);
 

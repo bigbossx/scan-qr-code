@@ -3,10 +3,11 @@ importScripts('jsQR.js');
 const OPEN_ID = 'qr-open';
 const SCAN_ID = 'qr-scan';
 let currentText = null;
+const t = (key, sub) => chrome.i18n.getMessage(key, sub);
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: OPEN_ID, title: '二维码', contexts: ['all'], visible: false });
-  chrome.contextMenus.create({ id: SCAN_ID, title: '识别此处二维码', contexts: ['all'] });
+  chrome.contextMenus.create({ id: OPEN_ID, title: t('menuQr'), contexts: ['all'], visible: false });
+  chrome.contextMenus.create({ id: SCAN_ID, title: t('menuScan'), contexts: ['all'] });
 });
 
 const short = (s) => (s.length > 60 ? s.slice(0, 57) + '…' : s);
@@ -19,7 +20,7 @@ function setMenu(text) {
     text
       ? {
           visible: true,
-          title: isWebUrl(text) ? `打开：${short(text)}` : `二维码内容（非链接）：${short(text)}`,
+          title: t(isWebUrl(text) ? 'menuOpen' : 'menuText', short(text)),
         }
       : { visible: false }
   );
