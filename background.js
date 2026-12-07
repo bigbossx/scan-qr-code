@@ -2,7 +2,6 @@ importScripts('jsQR.js');
 
 const OPEN_ID = 'qr-open';
 const SCAN_ID = 'qr-scan';
-let currentText = null;
 const t = (key, sub) => chrome.i18n.getMessage(key, sub);
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -14,7 +13,6 @@ const short = (s) => (s.length > 60 ? s.slice(0, 57) + '…' : s);
 const isWebUrl = (s) => /^https?:\/\//i.test(s);
 
 function setMenu(text) {
-  currentText = text;
   chrome.contextMenus.update(
     OPEN_ID,
     text
@@ -33,13 +31,15 @@ function decodeBitmap(bmp, sx = 0, sy = 0, sw = bmp.width, sh = bmp.height) {
   const w = Math.max(1, Math.round(sw * scale));
   const h = Math.max(1, Math.round(sh * scale));
   const ctx = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff'; // 透明背景按白色处理，否则透明像素会被当成黑色
+  ctx.fillRect(0, 0, w, h);
   ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h);
   const img = ctx.getImageData(0, 0, w, h);
   return jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' })?.data ?? null;
 }
 
 async function decodeUrl(src) {
-  const blob = await (await fetch(src)).blob(); // 有 host_permissions，跨域图片也能拿到
+  const blob = await (await fetch(src, { signal: AbortSignal.timeout(8000) })).blob(); // 有 host_permissions，跨域图片也能拿到
   return decodeBitmap(await createImageBitmap(blob));
 }
 
@@ -74,15 +74,21 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     );
     return true;
   }
-  if (msg.type === 'hover') setMenu(msg.text);
+  if (msg.type === 'hover' && sender.tab?.active) setMenu(msg.text); // 后台标签页的迟到结果不改菜单
   if (msg.type === 'open' && isWebUrl(msg.url)) {
     chrome.tabs.create({ url: msg.url, index: sender.tab ? sender.tab.index + 1 : undefined });
   }
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === OPEN_ID && currentText) {
-    if (isWebUrl(currentText)) chrome.tabs.create({ url: currentText, index: tab.index + 1 });
+  if (info.menuItemId === OPEN_ID) {
+    // 识别结果存在右键所在 frame 的页面脚本里：worker 休眠重启、切换标签页都不会错位
+    const text = await chrome.tabs
+      .sendMessage(tab.id, { type: 'getHover' }, { frameId: info.frameId ?? 0 })
+      .catch(() => null);
+    if (text && isWebUrl(text)) chrome.tabs.create({ url: text, index: tab.index + 1 });
+    // 非链接内容：在页面里弹浮层，方便复制
+    else if (text) chrome.tabs.sendMessage(tab.id, { type: 'show', text }, { frameId: info.frameId ?? 0 }).catch(() => {});
     return;
   }
   if (info.menuItemId === SCAN_ID) {

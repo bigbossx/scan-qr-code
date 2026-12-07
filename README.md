@@ -19,12 +19,12 @@
 1. 下载或 clone 本仓库到本地：
 
    ```bash
-   git clone <仓库地址> qr-menu
+   git clone https://github.com/bigbossx/scan-qr-code.git
    ```
 
 2. Chrome 地址栏打开 `chrome://extensions`。
 3. 打开右上角的 **开发者模式**。
-4. 点 **加载已解压的扩展程序**，选择 `qr-menu` 目录。
+4. 点 **加载已解压的扩展程序**，选择 `scan-qr-code` 目录。
 5. **刷新**已经打开的网页（安装之前打开的页面不会注入脚本）。
 
 Edge、Arc、Brave 等 Chromium 内核浏览器同样适用（Edge 的扩展页是 `edge://extensions`）。
@@ -71,7 +71,7 @@ Edge、Arc、Brave 等 Chromium 内核浏览器同样适用（Edge 的扩展页�
 ## 项目结构
 
 ```
-qr-menu/
+scan-qr-code/
 ├── manifest.json   # 插件配置（Manifest V3）
 ├── background.js   # 后台：右键菜单、图片 / 截图解码、打开链接
 ├── content.js      # 页面脚本：悬停预识别、记录右键位置、结果浮层

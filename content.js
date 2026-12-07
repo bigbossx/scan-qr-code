@@ -1,7 +1,11 @@
 const t = (key) => chrome.i18n.getMessage(key);
-const cache = new WeakMap(); // 元素 -> Promise<text|null>
+// 按图源缓存（同一元素换了二维码时 src 会变，不会拿到旧结果）；canvas 内容可变，不缓存
+const cache = new Map(); // src -> Promise<text|null>
+const CACHE_MAX = 50;
 let lastPos = { x: 0, y: 0 };
 let timer = null;
+let hoverSeq = 0;
+let hoverText = null; // 当前悬停元素的识别结果，菜单点击时由后台来取
 
 function sourceOf(el) {
   if (el instanceof HTMLImageElement) return el.currentSrc || el.src || null;
@@ -18,20 +22,34 @@ function sourceOf(el) {
 }
 
 function decode(el) {
-  if (!cache.has(el)) {
-    const src = sourceOf(el);
-    cache.set(el, src ? chrome.runtime.sendMessage({ type: 'decode', src }) : Promise.resolve(null));
+  const src = el && sourceOf(el);
+  if (!src) return Promise.resolve(null);
+  const request = () => chrome.runtime.sendMessage({ type: 'decode', src }).catch(() => null);
+  if (el instanceof HTMLCanvasElement) return request();
+  if (!cache.has(src)) {
+    if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
+    cache.set(src, request());
   }
-  return cache.get(el);
+  return cache.get(src);
 }
+
+const withTimeout = (promise, ms) => Promise.race([promise, new Promise((r) => setTimeout(() => r(null), ms))]);
 
 document.addEventListener(
   'mouseover',
   (e) => {
     clearTimeout(timer);
     const el = e.target;
+    const seq = ++hoverSeq;
+    if (hoverText) {
+      // 立刻隐藏上一个元素的菜单项，免得在新元素上右键时看到旧链接
+      hoverText = null;
+      chrome.runtime.sendMessage({ type: 'hover', text: null }).catch(() => {});
+    }
     timer = setTimeout(async () => {
-      const text = await decode(el).catch(() => null);
+      const text = await decode(el);
+      if (seq !== hoverSeq) return; // 鼠标已经移到别的元素上，丢弃过期结果
+      hoverText = text;
       chrome.runtime.sendMessage({ type: 'hover', text }).catch(() => {});
     }, 150);
   },
@@ -50,7 +68,7 @@ document.addEventListener(
     pendingSnap = chrome.runtime
       .sendMessage({ type: 'snap', x: e.clientX, y: e.clientY, dpr: devicePixelRatio, inFrame: window !== top })
       .catch(() => null);
-    decode(e.target).catch(() => null); // 同时直接解图片，结果进缓存
+    decode(e.target); // 同时直接解图片，结果进缓存
   },
   true
 );
@@ -165,9 +183,12 @@ function showPanel(text) {
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+  if (msg.type === 'getHover') reply(hoverText);
+  if (msg.type === 'show') showPanel(msg.text);
   if (msg.type === 'scan') {
     (async () => {
-      const fromImage = lastTarget ? await decode(lastTarget).catch(() => null) : null;
+      // 直接解图片最多等 1.5 秒，图片请求卡住时不挡住截图结果
+      const fromImage = await withTimeout(decode(lastTarget), 1500);
       showPanel(fromImage || (await pendingSnap));
     })();
   }
