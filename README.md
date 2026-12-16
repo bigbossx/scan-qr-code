@@ -18,7 +18,7 @@
 
 本插件没有上架 Chrome 应用商店，用开发者模式加载：
 
-1. 下载或 clone 本仓库到本地：
+1. 到 [Releases](https://github.com/bigbossx/scan-qr-code/releases) 下载最新的 `scan-qr-code-vX.Y.zip` 并解压；或者 clone 本仓库：
 
    ```bash
    git clone https://github.com/bigbossx/scan-qr-code.git
@@ -26,7 +26,7 @@
 
 2. Chrome 地址栏打开 `chrome://extensions`。
 3. 打开右上角的 **开发者模式**。
-4. 点 **加载已解压的扩展程序**，选择 `scan-qr-code` 目录。
+4. 点 **加载已解压的扩展程序**，选择解压出来的目录（或 clone 下来的 `scan-qr-code` 目录）。
 5. **刷新**已经打开的网页（安装之前打开的页面不会注入脚本）。
 
 Edge、Arc、Brave 等 Chromium 内核浏览器同样适用（Edge 的扩展页是 `edge://extensions`）。
@@ -81,6 +81,17 @@ scan-qr-code/
 ├── _locales/       # 多语言文案：en（默认）、zh_CN
 └── icons/          # 插件图标（SVG 源文件 + 各尺寸 PNG）
 ```
+
+## 发布新版本
+
+1. 修改 `manifest.json` 里的 `version`（如 `1.1`）并提交。
+2. 打同名 tag 并推送：
+
+   ```bash
+   git tag v1.1 && git push origin v1.1
+   ```
+
+GitHub Actions（`.github/workflows/release.yml`）会校验 tag 与 `version` 一致，把插件打包成 `scan-qr-code-v1.1.zip`，并创建对应的 Release。
 
 ## 致谢
 

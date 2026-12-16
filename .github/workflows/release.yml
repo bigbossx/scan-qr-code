@@ -1,0 +1,38 @@
+name: Release
+
+# 推送 v 开头的 tag（如 v1.1）时，打包插件并发布到 GitHub Releases
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 校验 tag 与 manifest 版本一致
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          MANIFEST_VERSION="$(jq -r .version manifest.json)"
+          if [ "$TAG_VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "::error::tag $GITHUB_REF_NAME 与 manifest.json 的 version $MANIFEST_VERSION 不一致"
+            exit 1
+          fi
+          echo "ZIP=scan-qr-code-v$MANIFEST_VERSION.zip" >> "$GITHUB_ENV"
+
+      - name: 打包
+        run: |
+          zip -r -X "$ZIP" \
+            manifest.json background.js content.js jsQR.js \
+            _locales \
+            icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png
+          unzip -l "$ZIP"
+
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --generate-notes
