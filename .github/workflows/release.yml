@@ -12,7 +12,15 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # 仓库是 SHA-256 对象格式，actions/checkout 不支持，直接用 git clone 拉取 tag
+      - name: 拉取代码
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" -c advice.detachedHead=false \
+            clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" \
+            "https://github.com/$GITHUB_REPOSITORY.git" .
 
       - name: 校验 tag 与 manifest 版本一致
         run: |
